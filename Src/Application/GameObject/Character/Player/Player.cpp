@@ -1,0 +1,186 @@
+﻿#include "Player.h"
+#include "../../Camera/TPSCamera/TPSCamera.h"
+#include "../../../Scene/SceneManager.h"
+
+void Player::Init()
+{
+	m_model = std::make_shared<KdModelWork>();
+
+	// 1. キャラクターのベースモデルをロード
+	m_model->SetModelData("Asset/Models/CharaBase/CharaBase.gltf");
+
+	// 2. 各アニメーションファイルの読み込みと登録
+	// ----------------------------------------------------------------------
+	// ① 待機（Idle）アニメーション
+	{
+		KdModelWork animModel;
+		animModel.SetModelData("Asset/Models/Sequence1/01_Idle/01_Idle/AS_Idle_Seq/AS_Idle_Seq.gltf");
+		if (auto anim = animModel.GetAnimation(0))
+		{
+			SetAnimationData("Idle", anim);
+		}
+	}
+
+	// ② 走り/移動（Run）アニメーション（パスはお手元のファイルに変更してください）
+	{
+		KdModelWork animModel;
+		animModel.SetModelData("Asset/Models/Sequence1/04_Run/01_Run/01_Run_F_0/AS_Run_F_0_Loop_Seq/AS_Run_F_0_Loop_Seq.gltf");
+		if (auto anim = animModel.GetAnimation(0))
+		{
+			SetAnimationData("Run", anim);
+		}
+	}
+
+	// ③ 攻撃（Attack）アニメーション（パスはお手元のファイルに変更してください）
+	{
+		KdModelWork animModel;
+		animModel.SetModelData("Asset/Models/Sequence1/02_Attack/02_Combo_Attack_02/AS_Combo_Attack_02_All_Seq/AS_Combo_Attack_02_All_Seq.gltf");
+		if (auto anim = animModel.GetAnimation(0))
+		{
+			SetAnimationData("Attack", anim);
+		}
+	}
+	// ----------------------------------------------------------------------
+
+	// 3. 初期状態は待機アニメーションをループ再生
+	ChangeAnimation("Idle", true);
+
+	// 初期位置等の設定
+	m_pos = { 0, -0.5f, 0.5f };
+	Math::Matrix m_scale = Math::Matrix::CreateScale(2.2f);
+	Math::Matrix m_trans = Math::Matrix::CreateTranslation(m_pos);
+	m_mWorld = m_scale * m_trans;
+}
+
+void Player::Update()
+{
+	// 基底クラス(BaseChara)のアニメーション時間更新 & CalcNodeMatrices を呼ぶ
+	BaseChara::Update();
+
+	if (m_currentAnimName == "Attack")
+	{
+		// 攻撃アニメーションがまだ終了していない場合
+		if (!m_animator.IsAnimationEnd())
+		{
+			// ★【対策2】攻撃中の前進処理（m_posを動かす）
+			// プレイヤーの現在の回転角度から正面方向ベクトルを計算
+			Math::Matrix rot = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(m_angle));
+			Math::Vector3 forward = Math::Vector3::TransformNormal({ 0, 0, 1 }, rot);
+
+			// 攻撃の踏み込み速度（必要に応じて調整してください）
+			m_pos += forward * 0.03f;
+
+			// ワールド行列の更新
+			Math::Matrix m_scale = Math::Matrix::CreateScale(2.2f);
+			Math::Matrix m_rotate = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(m_angle));
+			Math::Matrix m_trans = Math::Matrix::CreateTranslation(m_pos);
+			m_mWorld = m_scale * m_rotate * m_trans;
+
+			// 攻撃完了まで以降の移動・Idle入力をスキップする！
+			return;
+		}
+	}
+
+	// 移動フラグと入力ベクトルの初期化
+	Math::Vector3 dir = Math::Vector3::Zero;
+	bool isMove = false;
+
+	// カメラの向きを取得
+	Math::Matrix camera_rect = Math::Matrix::Identity;
+	if (!m_camera.expired())
+	{
+		camera_rect = m_camera.lock()->GetRotationYMatrix();
+	}
+
+	// WASD入力で移動ベクトルを計算
+	if (GetAsyncKeyState('W') & 0x8000) { dir += Math::Vector3::TransformNormal({ 0, 0, 1 }, camera_rect); isMove = true; }
+	if (GetAsyncKeyState('A') & 0x8000) { dir += Math::Vector3::TransformNormal({ -1, 0, 0 }, camera_rect); isMove = true; }
+	if (GetAsyncKeyState('S') & 0x8000) { dir += Math::Vector3::TransformNormal({ 0, 0, -1 }, camera_rect); isMove = true; }
+	if (GetAsyncKeyState('D') & 0x8000) { dir += Math::Vector3::TransformNormal({ 1, 0, 0 }, camera_rect); isMove = true; }
+
+	// ① 攻撃キー（例: Jキーや左クリックなど）
+	if (GetAsyncKeyState('J') & 0x8000)
+	{
+		// 攻撃アニメーション（単発再生: isLoop = false）
+		ChangeAnimation("Attack", false);
+	}
+	// ② 移動キーが押されている場合
+	else if (isMove)
+	{
+		// 走りアニメーション（ループ再生: isLoop = true）
+		ChangeAnimation("Run", true);
+	}
+	// ③ 移動も攻撃もしていない場合
+	else
+	{
+		// 待機アニメーション（ループ再生: isLoop = true）
+		ChangeAnimation("Idle", true);
+	}
+
+	// --------------------------------------------------
+	// 移動処理・回転処理（既存の処理）
+	// --------------------------------------------------
+	if (isMove)
+	{
+		dir.Normalize();
+
+		// キャラクターの回転計算
+		Math::Matrix now_rect = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(m_angle));
+		Math::Vector3 now_dir = Math::Vector3::TransformNormal(Math::Vector3(0, 0, 1), now_rect);
+
+		float dot = now_dir.Dot(dir);
+		dot = acos(std::clamp(dot, -1.0f, 1.0f));
+
+		float angle = DirectX::XMConvertToDegrees(dot);
+
+		if (angle >= 0.1f)
+		{
+			if (angle > 10.0f) angle = 10.0f;
+
+			Math::Vector3 cross = now_dir.Cross(dir);
+			if (cross.y >= 0) { m_angle += angle; }
+			else { m_angle -= angle; }
+		}
+
+		// 移動座標の追加 (移動速度)
+		m_pos += dir * 0.05f; // ※移動速度は必要に応じて調整してください
+	}
+
+	// ワールド行列の更新
+	Math::Matrix m_scale = Math::Matrix::CreateScale(2.2f);
+	Math::Matrix m_rotate = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(m_angle));
+	Math::Matrix m_trans = Math::Matrix::CreateTranslation(m_pos);
+
+	m_mWorld = m_scale * m_rotate * m_trans;
+}
+
+void Player::PostUpdate()
+{
+
+}
+
+void Player::DrawLit()
+{
+	if (m_model)
+	{
+		//// CullNone=>裏面の面も描画する
+		//KdShaderManager::Instance().ChangeRasterizerState(KdRasterizerState::CullNone);
+		//KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
+
+		//// CullBack=>表面の面だけ描画する
+		////KdShaderManager::Instance().ChangeRasterizerState(KdRasterizerState::CullBack);
+
+		// 1. 両面描画（カリング無効）にする
+		KdShaderManager::Instance().ChangeRasterizerState(KdRasterizerState::CullNone);
+		KdShaderManager::Instance().ChangeBlendState(KdBlendState::Alpha);
+
+		//KdShaderManager::Instance().m_StandardShader.
+
+		// 3. 描画
+		KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
+
+		// 4. パイプラインステートを元に戻す
+		//KdShaderManager::Instance().UndoBlendState();
+		//KdShaderManager::Instance().UndoRasterizerState();
+	}
+}
