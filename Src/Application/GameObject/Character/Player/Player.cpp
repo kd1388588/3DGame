@@ -190,7 +190,6 @@ void Player::DrawLit()
 		//// CullBack=>表面の面だけ描画する
 		////KdShaderManager::Instance().ChangeRasterizerState(KdRasterizerState::CullBack);
 
-		// ① カリング（背面非表示）を無効化し、強制的に両面描画にする
 		KdShaderManager::Instance().ChangeRasterizerState(KdRasterizerState::CullNone);
 
 		// ② 髪の毛などの半透明部分を透過させるため、アルファブレンドを有効にする
@@ -199,7 +198,7 @@ void Player::DrawLit()
 		// ③ 描画（ここで必ず m_mWorld を渡すことで座標が反映されます）
 		KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
 
-		// ④ 他のオブジェクトの描画に影響が出ないよう、ステートを元に戻す
+		//// ④ 他のオブジェクトの描画に影響が出ないよう、ステートを元に戻す
 		KdShaderManager::Instance().UndoBlendState();
 		KdShaderManager::Instance().UndoRasterizerState();
 	}
