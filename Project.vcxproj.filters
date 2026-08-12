@@ -100,6 +100,9 @@
     <Filter Include="Src\Application\GameObject\Character\Base">
       <UniqueIdentifier>{33fcc6ff-9071-49f4-b523-617c2b6cd642}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\GameObject\Ground">
+      <UniqueIdentifier>{9bb0a8d0-2e5b-4104-9290-01b8ac03e490}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -294,6 +297,9 @@
     <ClInclude Include="Src\Application\GameObject\Character\Enemy\Enemy.h">
       <Filter>Src\Application\GameObject\Character\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\GameObject\Ground\Ground.h">
+      <Filter>Src\Application\GameObject\Ground</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -457,6 +463,9 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\Character\Enemy\Enemy.cpp">
       <Filter>Src\Application\GameObject\Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameObject\Ground\Ground.cpp">
+      <Filter>Src\Application\GameObject\Ground</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
