@@ -103,6 +103,12 @@
     <Filter Include="Src\Application\GameObject\Ground">
       <UniqueIdentifier>{9bb0a8d0-2e5b-4104-9290-01b8ac03e490}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\GameObject\Character\Player\Animation">
+      <UniqueIdentifier>{41ebae8c-6c7e-4dc7-a491-96d592e9c1bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Src\Application\GameObject\Character\Player\Input">
+      <UniqueIdentifier>{2b4c8fed-7eaa-445d-b935-970cb8630443}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -300,6 +306,12 @@
     <ClInclude Include="Src\Application\GameObject\Ground\Ground.h">
       <Filter>Src\Application\GameObject\Ground</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\GameObject\Character\Player\Input\InputPlayer.h">
+      <Filter>Src\Application\GameObject\Character\Player\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\GameObject\Character\Player\Animation\AnimationPlayer.h">
+      <Filter>Src\Application\GameObject\Character\Player\Animation</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -466,6 +478,12 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\Ground\Ground.cpp">
       <Filter>Src\Application\GameObject\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameObject\Character\Player\Input\InputPlayer.cpp">
+      <Filter>Src\Application\GameObject\Character\Player\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameObject\Character\Player\Animation\AnimationPlayer.cpp">
+      <Filter>Src\Application\GameObject\Character\Player\Animation</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

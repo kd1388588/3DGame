@@ -44,6 +44,7 @@ float4 main(VSOutput In) : SV_Target0
 	float4 baseColor = g_baseTex.Sample(g_ss, In.UV) * g_BaseColor * In.Color;
 	
 	// Alphaテスト
+	// 08/12 0.05f → 0.45f に変更（髪の毛の透過部分が消えないようにするため）
 	if( baseColor.a < 0.45f )
 	{
 		discard;

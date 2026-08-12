@@ -19,9 +19,6 @@ void BaseChara::DrawLit()
 		// 両面描画
 		KdShaderManager::Instance().ChangeRasterizerState(KdRasterizerState::CullNone);
 
-		// ★アルファテスト（Cutout）の閾値を設定（透明度20%以下をカット）
-		KdShaderManager::Instance().m_StandardShader.SetDissolve(0.2f);
-
 		// 描画
 		KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
 
